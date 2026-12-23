@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MimoLite — Offline Keyless Coding App</title>
+  <title>Momo — Keyless Coding App</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -14,8 +14,6 @@
       --muted: #94a3b8;
       --emerald: #10b981;
       --emerald-bright: #34d399;
-      --emerald-dark: #062e22;
-      --amber: #f59e0b;
       --rose: #f43f5e;
     }
     * { box-sizing: border-box; }
@@ -33,9 +31,8 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 17, 32, 0.94);
+      background: rgba(11, 17, 32, 0.95);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
     }
     .header-inner {
       max-width: 720px;
@@ -345,7 +342,7 @@
       <button id="brand-home-btn" class="brand" type="button">
         <div class="logo">M</div>
         <div>
-          <div class="brand-title">MimoLite</div>
+          <div class="brand-title">Momo</div>
           <div class="brand-sub">Offline · 0 keys · 0 ads</div>
         </div>
       </button>
@@ -446,7 +443,7 @@
         showError(ev.message || 'Runtime error');
       });
 
-      var STORAGE_KEY = 'mimolite_offline_v1';
+      var STORAGE_KEY = 'momo_offline_v1';
       var memStore = {};
       function getStore(k) {
         try { return window.localStorage.getItem(k); }
@@ -474,8 +471,7 @@
               exercises: [
                 { type: 'mcq', prompt: 'Which function prints text in Python?', hint: 'Standard output command.', options: ['echo()', 'print()', 'console.log()', 'show()'], answer: 1, explanation: 'Python uses print() to display output.' },
                 { type: 'tokens', prompt: 'Build a line that prints Hello World.', hint: 'Tap tokens in order.', tokens: ['print(', '"Hello World"', ')', 'console.log'], answer: ['print(', '"Hello World"', ')'], explanation: 'Pass "Hello World" inside print().' },
-                { type: 'output', prompt: 'What does this output?', hint: 'String concatenation.', code: 'name = "Ada"
-print("Hi " + name)', options: ['Hi name', 'Hi Ada', 'Ada', 'Error'], answer: 1, explanation: 'Combining "Hi " and "Ada" gives "Hi Ada".' }
+                { type: 'output', prompt: 'What does this output?', hint: 'String concatenation.', code: 'name = "Ada"\nprint("Hi " + name)', options: ['Hi name', 'Hi Ada', 'Ada', 'Error'], answer: 1, explanation: 'Combining "Hi " and "Ada" gives "Hi Ada".' }
               ]
             },
             {
@@ -488,8 +484,7 @@ print("Hi " + name)', options: ['Hi name', 'Hi Ada', 'Ada', 'Error'], answer: 1,
             {
               id: 'py-3', title: 'Lists & Indexing', subtitle: 'Zero-based list access',
               exercises: [
-                { type: 'output', prompt: 'What is printed?', hint: 'Index starts at 0.', code: 'fruits = ["apple", "mango", "kiwi"]
-print(fruits[1])', options: ['apple', 'mango', 'kiwi', 'IndexError'], answer: 1, explanation: 'fruits[1] is "mango".' },
+                { type: 'output', prompt: 'What is printed?', hint: 'Index starts at 0.', code: 'fruits = ["apple", "mango", "kiwi"]\nprint(fruits[1])', options: ['apple', 'mango', 'kiwi', 'IndexError'], answer: 1, explanation: 'fruits[1] is "mango".' },
                 { type: 'mcq', prompt: 'How do you add to a Python list?', hint: 'List method.', options: ['push()', 'append()', 'add()', 'insertEnd()'], answer: 1, explanation: 'Use .append(item).' }
               ]
             }
@@ -507,16 +502,14 @@ print(fruits[1])', options: ['apple', 'mango', 'kiwi', 'IndexError'], answer: 1,
             {
               id: 'js-2', title: 'Template Literals', subtitle: 'Backticks and ${...}',
               exercises: [
-                { type: 'output', prompt: 'What is logged?', hint: 'Interpolates xp.', code: 'const xp = 50;
-console.log(`XP: ${xp}`);', options: ['XP: ${xp}', 'XP: 50', 'xp: 50', 'Error'], answer: 1, explanation: '${xp} becomes 50.' },
+                { type: 'output', prompt: 'What is logged?', hint: 'Interpolates xp.', code: 'const xp = 50;\nconsole.log(`XP: ${xp}`);', options: ['XP: ${xp}', 'XP: 50', 'xp: 50', 'Error'], answer: 1, explanation: '${xp} becomes 50.' },
                 { type: 'mcq', prompt: 'Strict equality operator?', hint: 'Checks type too.', options: ['==', '===', '=', '!='], answer: 1, explanation: '=== checks value and type.' }
               ]
             },
             {
               id: 'js-3', title: 'Arrays & map()', subtitle: 'Transform array values',
               exercises: [
-                { type: 'output', prompt: 'What is the output?', hint: 'Doubles each item.', code: 'const nums = [1, 2, 3];
-console.log(nums.map(n => n * 2).join(","));', options: ['1,2,3', '2,4,6', '3,6,9', 'Error'], answer: 1, explanation: 'Result is 2,4,6.' }
+                { type: 'output', prompt: 'What is the output?', hint: 'Doubles each item.', code: 'const nums = [1, 2, 3];\nconsole.log(nums.map(n => n * 2).join(","));', options: ['1,2,3', '2,4,6', '3,6,9', 'Error'], answer: 1, explanation: 'Result is 2,4,6.' }
               ]
             }
           ]

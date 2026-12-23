@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MimoLite — Offline Keyless Coding App</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-elev: #1e293b;
+      --border: #263349;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-dark: #062e22;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: rgba(16, 185, 129, 0.25);
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald-bright), #0d9488);
+      color: #042f2e;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .stats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .pill-streak { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); color: #fcd34d; cursor: default; }
+    .pill-xp { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); color: #6ee7b7; cursor: default; }
+    .hero {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      background: linear-gradient(145deg, var(--card), #0f2424);
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    h1 { margin: 10px 0 6px; font-size: 22px; line-height: 1.2; }
+    .muted { color: var(--muted); font-size: 14px; margin: 0; }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .summary-num { font-size: 20px; font-weight: 800; color: var(--emerald-bright); text-align: right; }
+    .tabs {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(11, 17, 32, 0.75);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: var(--emerald); color: #042f2e; }
+    .lessons { display: flex; flex-direction: column; gap: 10px; }
+    .lesson-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .lesson-card.done { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+    .lesson-left { display: flex; align-items: center; gap: 12px; }
+    .lesson-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      background: var(--card-elev);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .lesson-card.done .lesson-num { background: var(--emerald); color: #042f2e; }
+    .lesson-title { font-weight: 700; font-size: 15px; }
+    .lesson-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .cta-chip {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--emerald);
+      color: #042f2e;
+      flex-shrink: 0;
+    }
+    .lesson-card.done .cta-chip { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .hidden { display: none !important; }
+    .lesson-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .progress-track { flex: 1; height: 10px; border-radius: 999px; background: var(--card-elev); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald-bright), #2dd4bf); transition: width 0.25s ease; }
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      background: var(--card);
+    }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .quiz-badge { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #6ee7b7; background: var(--card-elev); padding: 5px 10px; border-radius: 999px; }
+    .quiz-xp { font-size: 12px; font-weight: 700; color: #fcd34d; }
+    h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; }
+    .code-box {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #6ee7b7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .workspace { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--emerald-bright); background: rgba(16, 185, 129, 0.16); color: #a7f3d0; }
+    .opt-btn.correct { border-color: var(--emerald-bright); background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+    .opt-btn.wrong { border-color: var(--rose); background: rgba(244, 63, 94, 0.18); color: #fecdd3; }
+    .tray {
+      min-height: 54px;
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px dashed #3b4f6e;
+      background: rgba(11, 17, 32, 0.7);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .bank { display: flex; flex-wrap: wrap; gap: 8px; }
+    .token {
+      border: 1px solid var(--border);
+      background: var(--card-elev);
+      color: #a7f3d0;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .token.picked { opacity: 0.35; cursor: default; }
+    .tray-chip {
+      border: 1px solid var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.18);
+      color: #d1fae5;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .feedback.ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.12); }
+    .feedback.bad { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-primary {
+      flex: 1;
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      background: var(--emerald);
+      color: #042f2e;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { background: var(--card-elev); color: var(--muted); cursor: not-allowed; }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--card);
+      padding: 20px;
+    }
+    .modal-box { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: var(--card-elev);
+      color: var(--text);
+      border: 1px solid var(--emerald-bright);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 60;
+    }
+    .err-banner {
+      margin: 12px auto 0;
+      max-width: 720px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fecdd3;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <button id="brand-home-btn" class="brand" type="button">
+        <div class="logo">M</div>
+        <div>
+          <div class="brand-title">MimoLite</div>
+          <div class="brand-sub">Offline · 0 keys · 0 ads</div>
+        </div>
+      </button>
+      <div class="stats">
+        <span class="pill pill-streak">🔥 <span id="streak-count">0</span></span>
+        <span class="pill pill-xp">⚡ <span id="xp-count">0</span> XP</span>
+        <button id="install-btn" class="pill" type="button">App</button>
+        <button id="reset-btn" class="pill" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="err-banner" class="err-banner hidden"></div>
+
+  <main class="wrap">
+    <section id="home-view">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <span class="badge">100% Offline Ready</span>
+            <h1>Learn to code at your own pace</h1>
+            <p class="muted">No hearts, no paywalls, no internet required.</p>
+          </div>
+          <div>
+            <div class="brand-sub" style="text-align:right;">Completed</div>
+            <div id="completed-summary" class="summary-num">0 / 6</div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button type="button" data-track="python" class="tab-btn active">🐍 Python Basics</button>
+          <button type="button" data-track="js" class="tab-btn">🟨 JavaScript Basics</button>
+        </div>
+      </div>
+      <div id="lesson-list" class="lessons"></div>
+    </section>
+
+    <section id="lesson-view" class="hidden">
+      <div class="lesson-top">
+        <button id="exit-lesson-btn" class="icon-btn" type="button" aria-label="Back">✕</button>
+        <div class="progress-track"><div id="lesson-progress-bar" class="progress-fill"></div></div>
+        <span id="step-indicator" class="brand-sub" style="font-weight:700;">1/3</span>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-meta">
+          <span id="exercise-type-badge" class="quiz-badge">Multiple Choice</span>
+          <span class="quiz-xp">+15 XP</span>
+        </div>
+        <h2 id="exercise-prompt"></h2>
+        <p id="exercise-hint" class="muted" style="font-size:12px;"></p>
+        <div id="code-snippet-box" class="code-box hidden"></div>
+        <div id="exercise-workspace" class="workspace"></div>
+        <div id="feedback-panel" class="feedback hidden">
+          <div id="feedback-title" style="font-weight:800;font-size:14px;"></div>
+          <p id="feedback-text" class="muted" style="margin-top:4px;color:#e2e8f0;"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="clear-tokens-btn" class="btn-secondary hidden" type="button">Clear</button>
+        <button id="action-btn" class="btn-primary" type="button" disabled>Check Answer</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="install-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:17px;">Add to Home Screen</strong>
+        <button type="button" data-close-modal="install-modal" class="icon-btn" style="width:32px;height:32px;">✕</button>
+      </div>
+      <div class="modal-box"><strong>Android (Chrome):</strong> Tap ⋮ → Add to Home screen.</div>
+      <div class="modal-box"><strong>iPhone (Safari):</strong> Tap Share → Add to Home Screen.</div>
+      <button type="button" data-close-modal="install-modal" class="btn-primary" style="width:100%;margin-top:14px;">Got it</button>
+    </div>
+  </div>
+
+  <div id="reset-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <strong style="font-size:17px;">Reset progress?</strong>
+      <p class="muted" style="margin-top:8px;">This clears your streak, XP, and completed lessons.</p>
+      <div class="actions">
+        <button type="button" data-close-modal="reset-modal" class="btn-secondary" style="flex:1;">Cancel</button>
+        <button id="confirm-reset-btn" class="btn-primary" style="flex:1;background:var(--rose);color:#fff;" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      var errBanner = document.getElementById('err-banner');
+      function showError(msg) {
+        if (!errBanner) return;
+        errBanner.textContent = 'Script notice: ' + msg;
+        errBanner.classList.remove('hidden');
+      }
+      window.addEventListener('error', function (ev) {
+        showError(ev.message || 'Runtime error');
+      });
+
+      var STORAGE_KEY = 'mimolite_offline_v1';
+      var memStore = {};
+      function getStore(k) {
+        try { return window.localStorage.getItem(k); }
+        catch (_) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; }
+      }
+      function setStore(k, v) {
+        try { window.localStorage.setItem(k, v); }
+        catch (_) { memStore[k] = v; }
+      }
+      function delStore(k) {
+        try { window.localStorage.removeItem(k); }
+        catch (_) { delete memStore[k]; }
+      }
+
+      function dayKey(offsetDays) {
+        var d = new Date(Date.now() + (offsetDays || 0) * 86400000);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      var CURRICULUM = {
+        python: {
+          lessons: [
+            {
+              id: 'py-1', title: 'Printing & Strings', subtitle: 'Display text using print()',
+              exercises: [
+                { type: 'mcq', prompt: 'Which function prints text in Python?', hint: 'Standard output command.', options: ['echo()', 'print()', 'console.log()', 'show()'], answer: 1, explanation: 'Python uses print() to display output.' },
+                { type: 'tokens', prompt: 'Build a line that prints Hello World.', hint: 'Tap tokens in order.', tokens: ['print(', '"Hello World"', ')', 'console.log'], answer: ['print(', '"Hello World"', ')'], explanation: 'Pass "Hello World" inside print().' },
+                { type: 'output', prompt: 'What does this output?', hint: 'String concatenation.', code: 'name = "Ada"
+print("Hi " + name)', options: ['Hi name', 'Hi Ada', 'Ada', 'Error'], answer: 1, explanation: 'Combining "Hi " and "Ada" gives "Hi Ada".' }
+              ]
+            },
+            {
+              id: 'py-2', title: 'Variables & Math', subtitle: 'Store numbers and calculate',
+              exercises: [
+                { type: 'mcq', prompt: 'What is 2 ** 3 in Python?', hint: 'Exponent operator.', options: ['6', '8', '9', '5'], answer: 1, explanation: '2 to the power of 3 is 8.' },
+                { type: 'tokens', prompt: 'Assign 10 to score.', hint: 'Use single =.', tokens: ['score', '=', '10', '=='], answer: ['score', '=', '10'], explanation: 'score = 10 assigns 10.' }
+              ]
+            },
+            {
+              id: 'py-3', title: 'Lists & Indexing', subtitle: 'Zero-based list access',
+              exercises: [
+                { type: 'output', prompt: 'What is printed?', hint: 'Index starts at 0.', code: 'fruits = ["apple", "mango", "kiwi"]
+print(fruits[1])', options: ['apple', 'mango', 'kiwi', 'IndexError'], answer: 1, explanation: 'fruits[1] is "mango".' },
+                { type: 'mcq', prompt: 'How do you add to a Python list?', hint: 'List method.', options: ['push()', 'append()', 'add()', 'insertEnd()'], answer: 1, explanation: 'Use .append(item).' }
+              ]
+            }
+          ]
+        },
+        js: {
+          lessons: [
+            {
+              id: 'js-1', title: 'Variables & Logging', subtitle: 'const, let, and console.log()',
+              exercises: [
+                { type: 'mcq', prompt: 'Which keyword declares a constant?', hint: 'Cannot reassign.', options: ['var', 'const', 'def', 'letx'], answer: 1, explanation: 'const creates a constant binding.' },
+                { type: 'tokens', prompt: 'Log "Ready" to console.', hint: 'Tap tokens in order.', tokens: ['console.log(', '"Ready"', ')', 'print'], answer: ['console.log(', '"Ready"', ')'], explanation: 'console.log("Ready") logs Ready.' }
+              ]
+            },
+            {
+              id: 'js-2', title: 'Template Literals', subtitle: 'Backticks and ${...}',
+              exercises: [
+                { type: 'output', prompt: 'What is logged?', hint: 'Interpolates xp.', code: 'const xp = 50;
+console.log(`XP: ${xp}`);', options: ['XP: ${xp}', 'XP: 50', 'xp: 50', 'Error'], answer: 1, explanation: '${xp} becomes 50.' },
+                { type: 'mcq', prompt: 'Strict equality operator?', hint: 'Checks type too.', options: ['==', '===', '=', '!='], answer: 1, explanation: '=== checks value and type.' }
+              ]
+            },
+            {
+              id: 'js-3', title: 'Arrays & map()', subtitle: 'Transform array values',
+              exercises: [
+                { type: 'output', prompt: 'What is the output?', hint: 'Doubles each item.', code: 'const nums = [1, 2, 3];
+console.log(nums.map(n => n * 2).join(","));', options: ['1,2,3', '2,4,6', '3,6,9', 'Error'], answer: 1, explanation: 'Result is 2,4,6.' }
+              ]
+            }
+          ]
+        }
+      };
+
+      function defaultState() {
+        return { activeTrack: 'python', xp: 0, streak: 0, lastActiveDate: null, completedLessons: [] };
+      }
+      function loadState() {
+        try {
+          var raw = getStore(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var p = JSON.parse(raw);
+          return {
+            activeTrack: p.activeTrack === 'js' ? 'js' : 'python',
+            xp: Number(p.xp) || 0,
+            streak: Number(p.streak) || 0,
+            lastActiveDate: p.lastActiveDate || null,
+            completedLessons: Array.isArray(p.completedLessons) ? p.completedLessons : []
+          };
+        } catch (_) { return defaultState(); }
+      }
+
+      var state = loadState();
+      var session = null;
+      var toastTimer = null;
+
+      function saveState() { setStore(STORAGE_KEY, JSON.stringify(state)); }
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 1800);
+      }
+      function totalLessons() {
+        return CURRICULUM.python.lessons.length + CURRICULUM.js.lessons.length;
+      }
+      function touchStreak() {
+        var today = dayKey(0);
+        if (state.lastActiveDate === today) return;
+        state.streak = state.lastActiveDate === dayKey(-1) ? state.streak + 1 : 1;
+        state.lastActiveDate = today;
+      }
+      function renderHeader() {
+        document.getElementById('streak-count').textContent = String(state.streak);
+        document.getElementById('xp-count').textContent = String(state.xp);
+        document.getElementById('completed-summary').textContent = state.completedLessons.length + ' / ' + totalLessons();
+      }
+      function renderHome() {
+        session = null;
+        document.getElementById('lesson-view').classList.add('hidden');
+        document.getElementById('home-view').classList.remove('hidden');
+        renderHeader();
+
+        var tabs = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-track') === state.activeTrack);
+        }
+
+        var track = CURRICULUM[state.activeTrack] || CURRICULUM.python;
+        var list = document.getElementById('lesson-list');
+        list.innerHTML = '';
+
+        track.lessons.forEach(function (lesson, idx) {
+          var done = state.completedLessons.indexOf(lesson.id) !== -1;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lesson-card' + (done ? ' done' : '');
+          btn.setAttribute('data-lesson-id', lesson.id);
+          btn.innerHTML =
+            '<div class="lesson-left">' +
+              '<div class="lesson-num">' + (done ? '✓' : (idx + 1)) + '</div>' +
+              '<div>' +
+                '<div class="lesson-title">' + lesson.title + '</div>' +
+                '<div class="lesson-sub">' + lesson.subtitle + ' · ' + lesson.exercises.length + ' steps</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="cta-chip">' + (done ? 'Practice' : 'Start') + '</span>';
+          list.appendChild(btn);
+        });
+      }
+
+      function startLesson(id) {
+        var track = CURRICULUM[state.activeTrack] || CURRICULUM.python;
+        var lesson = null;
+        for (var i = 0; i < track.lessons.length; i++) {
+          if (track.lessons[i].id === id) { lesson = track.lessons[i]; break; }
+        }
+        if (!lesson) return;
+        session = { lesson: lesson, step: 0, selected: null, picked: [], checked: false };
+        document.getElementById('home-view').classList.add('hidden');
+        document.getElementById('lesson-view').classList.remove('hidden');
+        renderStep();
+      }
+
+      function renderStep() {
+        var ex = session.lesson.exercises[session.step];
+        session.selected = null;
+        session.picked = [];
+        session.checked = false;
+
+        var total = session.lesson.exercises.length;
+        document.getElementById('lesson-progress-bar').style.width = Math.round((session.step / total) * 100) + '%';
+        document.getElementById('step-indicator').textContent = (session.step + 1) + '/' + total;
+        document.getElementById('exercise-type-badge').textContent =
+          ex.type === 'tokens' ? 'Build Code' : (ex.type === 'output' ? 'Predict Output' : 'Multiple Choice');
+        document.getElementById('exercise-prompt').textContent = ex.prompt;
+        document.getElementById('exercise-hint').textContent = ex.hint || '';
+
+        var codeBox = document.getElementById('code-snippet-box');
+        if (ex.code) { codeBox.textContent = ex.code; codeBox.classList.remove('hidden'); }
+        else { codeBox.textContent = ''; codeBox.classList.add('hidden'); }
+
+        document.getElementById('feedback-panel').classList.add('hidden');
+        document.getElementById('clear-tokens-btn').classList.toggle('hidden', ex.type !== 'tokens');
+        var actionBtn = document.getElementById('action-btn');
+        actionBtn.disabled = true;
+        actionBtn.textContent = 'Check Answer';
+
+        var ws = document.getElementById('exercise-workspace');
+        ws.innerHTML = '';
+
+        if (ex.type === 'mcq' || ex.type === 'output') {
+          ex.options.forEach(function (opt, idx) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt-btn';
+            b.setAttribute('data-opt', String(idx));
+            b.textContent = opt;
+            ws.appendChild(b);
+          });
+        } else {
+          var tray = document.createElement('div');
+          tray.id = 'tray';
+          tray.className = 'tray';
+          tray.innerHTML = '<span class="muted" style="font-size:12px;">Tap tokens below…</span>';
+          var bank = document.createElement('div');
+          bank.id = 'bank';
+          bank.className = 'bank';
+          ex.tokens.forEach(function (tok, idx) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'token';
+            b.setAttribute('data-tok', String(idx));
+            b.textContent = tok;
+            bank.appendChild(b);
+          });
+          ws.appendChild(tray);
+          ws.appendChild(bank);
+        }
+      }
+
+      function syncTokens() {
+        var ex = session.lesson.exercises[session.step];
+        var tray = document.getElementById('tray');
+        var bank = document.getElementById('bank');
+        if (!tray || !bank) return;
+        if (!session.picked.length) {
+          tray.innerHTML = '<span class="muted" style="font-size:12px;">Tap tokens below…</span>';
+        } else {
+          tray.innerHTML = '';
+          session.picked.forEach(function (tokIdx, pos) {
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'tray-chip';
+            chip.setAttribute('data-pos', String(pos));
+            chip.textContent = ex.tokens[tokIdx];
+            tray.appendChild(chip);
+          });
+        }
+        var bankBtns = bank.querySelectorAll('button');
+        for (var i = 0; i < bankBtns.length; i++) {
+          var idx = Number(bankBtns[i].getAttribute('data-tok'));
+          var used = session.picked.indexOf(idx) !== -1;
+          bankBtns[i].disabled = used || session.checked;
+          bankBtns[i].classList.toggle('picked', used);
+        }
+        if (!session.checked) {
+          document.getElementById('action-btn').disabled = session.picked.length === 0;
+        }
+      }
+
+      function checkAnswer() {
+        var ex = session.lesson.exercises[session.step];
+        var ok = false;
+        if (ex.type === 'mcq' || ex.type === 'output') {
+          ok = session.selected === ex.answer;
+          var opts = document.querySelectorAll('.opt-btn');
+          for (var i = 0; i < opts.length; i++) {
+            var idx = Number(opts[i].getAttribute('data-opt'));
+            opts[i].disabled = true;
+            if (idx === ex.answer) opts[i].classList.add('correct');
+            else if (idx === session.selected) opts[i].classList.add('wrong');
+          }
+        } else {
+          var chosen = session.picked.map(function (i) { return ex.tokens[i]; });
+          ok = chosen.length === ex.answer.length && chosen.every(function (t, i) { return t === ex.answer[i]; });
+          syncTokens();
+        }
+        session.checked = true;
+        touchStreak();
+        if (ok) { state.xp += 15; showToast('+15 XP'); }
+        saveState();
+        renderHeader();
+
+        var fb = document.getElementById('feedback-panel');
+        fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+        document.getElementById('feedback-title').textContent = ok ? 'Nice work!' : 'Not quite — here is why';
+        document.getElementById('feedback-text').textContent = ex.explanation;
+        fb.classList.remove('hidden');
+        document.getElementById('clear-tokens-btn').classList.add('hidden');
+
+        var last = session.step === session.lesson.exercises.length - 1;
+        var act = document.getElementById('action-btn');
+        act.disabled = false;
+        act.textContent = last ? 'Finish Lesson' : 'Continue';
+      }
+
+      function handleAction() {
+        if (!session) return;
+        if (!session.checked) { checkAnswer(); return; }
+        if (session.step < session.lesson.exercises.length - 1) {
+          session.step += 1;
+          renderStep();
+        } else {
+          document.getElementById('lesson-progress-bar').style.width = '100%';
+          if (state.completedLessons.indexOf(session.lesson.id) === -1) {
+            state.completedLessons.push(session.lesson.id);
+            state.xp += 25;
+            saveState();
+            showToast('Lesson complete! +25 XP');
+          } else {
+            showToast('Practice complete!');
+          }
+          renderHome();
+        }
+      }
+
+      function closestBySelector(el, sel) {
+        while (el && el !== document) {
+          if (el.matches && el.matches(sel)) return el;
+          el = el.parentNode;
+        }
+        return null;
+      }
+
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (closestBySelector(target, '#brand-home-btn') || closestBySelector(target, '#exit-lesson-btn')) {
+          renderHome(); return;
+        }
+        var tab = closestBySelector(target, '.tab-btn');
+        if (tab) {
+          state.activeTrack = tab.getAttribute('data-track');
+          saveState(); renderHome(); return;
+        }
+        var card = closestBySelector(target, '.lesson-card');
+        if (card) { startLesson(card.getAttribute('data-lesson-id')); return; }
+        var opt = closestBySelector(target, '.opt-btn');
+        if (opt && session && !session.checked) {
+          session.selected = Number(opt.getAttribute('data-opt'));
+          var all = document.querySelectorAll('.opt-btn');
+          for (var i = 0; i < all.length; i++) {
+            all[i].classList.toggle('selected', Number(all[i].getAttribute('data-opt')) === session.selected);
+          }
+          document.getElementById('action-btn').disabled = false; return;
+        }
+        var tok = closestBySelector(target, '#bank button');
+        if (tok && session && !session.checked) {
+          session.picked.push(Number(tok.getAttribute('data-tok')));
+          syncTokens(); return;
+        }
+        var chip = closestBySelector(target, '#tray button');
+        if (chip && session && !session.checked) {
+          session.picked.splice(Number(chip.getAttribute('data-pos')), 1);
+          syncTokens(); return;
+        }
+        if (closestBySelector(target, '#clear-tokens-btn') && session && !session.checked) {
+          session.picked = []; syncTokens(); return;
+        }
+        if (closestBySelector(target, '#action-btn')) { handleAction(); return; }
+        if (closestBySelector(target, '#install-btn')) {
+          document.getElementById('install-modal').classList.remove('hidden'); return;
+        }
+        if (closestBySelector(target, '#reset-btn')) {
+          document.getElementById('reset-modal').classList.remove('hidden'); return;
+        }
+        var closeBtn = closestBySelector(target, '[data-close-modal]');
+        if (closeBtn) {
+          document.getElementById(closeBtn.getAttribute('data-close-modal')).classList.add('hidden'); return;
+        }
+        if (closestBySelector(target, '#confirm-reset-btn')) {
+          state = defaultState(); delStore(STORAGE_KEY);
+          document.getElementById('reset-modal').classList.add('hidden');
+          showToast('Progress reset'); renderHome();
+        }
+      });
+
+      try { renderHome(); } catch (err) { showError(err && err.message ? err.message : String(err)); }
+    })();
+  </script>
+</body>
+</html>
